@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafe Finder</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #status { margin: 0; padding: 12px; height: 20px; }
+    #map { height: calc(100vh - 44px); }
+  </style>
+</head>
+<body>
+  <p id="status">Loading cafes...</p>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map").setView([-33.9249, 18.4241], 15);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    async function loadCafes() {
+      const status = document.getElementById("status");
+      try {
+        const response = await fetch("/cafes");
+        if (!response.ok) throw new Error(response.status);
+        const cafes = await response.json();
+
+        for (const cafe of cafes) {
+          // textContent stops a cafe name being run as HTML
+          const label = document.createElement("span");
+          label.textContent = cafe.name;
+          L.marker([cafe.lat, cafe.lon]).addTo(map).bindPopup(label);
+        }
+        status.textContent = `${cafes.length} cafes found`;
+      } catch (error) {
+        status.textContent = "Could not load cafes. Check the terminal.";
+      }
+    }
+
+    loadCafes();
+  </script>
+</body>
+</html>

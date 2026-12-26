@@ -1,5 +1,6 @@
 import httpx
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="Cafe Finder")
 
@@ -42,3 +43,4 @@ def get_cafes(
             }
         )
     return cafes
+app.mount("/", StaticFiles(directory="static", html=True))
